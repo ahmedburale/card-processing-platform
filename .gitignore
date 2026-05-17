@@ -1,0 +1,26 @@
+# Environment / secrets
+.env
+*.env
+!.env.example
+
+# Java / Maven
+target/
+*/target/
+.mvn/wrapper/maven-wrapper.jar
+
+# IntelliJ IDEA
+.idea/
+*.iml
+*.iws
+*.ipr
+out/
+
+# OS files
+.DS_Store
+
+# Logs
+*.log
+logs/
+
+# Docker local volumes
+data/

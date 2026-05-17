@@ -1,0 +1,16 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:authdb;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;INIT=CREATE SCHEMA IF NOT EXISTS auth
+    username: sa
+    password:
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    properties:
+      hibernate:
+        default_schema: auth
+security:
+  jwt:
+    secret: change-this-to-a-64-byte-secret-for-local-development-only-1234567890
+    issuer: card-processing-platform
+    ttl-minutes: 120

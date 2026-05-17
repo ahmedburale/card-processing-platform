@@ -1,0 +1,71 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: cards-postgres
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-cards}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-cards}
+      POSTGRES_DB: ${POSTGRES_DB:-cards}
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./docker/postgres/init:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-cards}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  mongo:
+    image: mongo:8
+    container_name: cards-mongo
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_INITDB_ROOT_USERNAME:-cards}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_INITDB_ROOT_PASSWORD:-cards}
+    ports:
+      - "27017:27017"
+
+  redis:
+    image: redis:8-alpine
+    container_name: cards-redis
+    ports:
+      - "6379:6379"
+
+  auth-service:
+    build:
+      context: .
+      dockerfile: auth-service/Dockerfile
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      SERVER_PORT: 8081
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/cards
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-cards}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-cards}
+      JWT_SECRET: ${JWT_SECRET:-change-this-to-a-64-byte-secret-for-local-development-only-1234567890}
+    ports:
+      - "8081:8081"
+
+  card-service:
+    build:
+      context: .
+      dockerfile: card-service/Dockerfile
+    depends_on:
+      postgres:
+        condition: service_healthy
+      mongo:
+        condition: service_started
+      redis:
+        condition: service_started
+    environment:
+      SERVER_PORT: 8082
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/cards
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-cards}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-cards}
+      SPRING_DATA_MONGODB_URI: mongodb://cards:cards@mongo:27017/cards_incidents?authSource=admin
+      SPRING_DATA_REDIS_HOST: redis
+      SPRING_DATA_REDIS_PORT: 6379
+      JWT_SECRET: ${JWT_SECRET:-change-this-to-a-64-byte-secret-for-local-development-only-1234567890}
+    ports:
+      - "8082:8082"

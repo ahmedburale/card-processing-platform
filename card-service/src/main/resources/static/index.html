@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Card Processing Support Console</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<main>
+  <section class="hero">
+    <h1>Card Processing Support Console</h1>
+    <p>Portfolio frontend integration for secured Spring Boot APIs.</p>
+  </section>
+  <section class="card">
+    <label>JWT Token</label>
+    <textarea id="token" placeholder="Paste token from auth-service login"></textarea>
+    <button onclick="loadCards()">Load Cards</button>
+    <pre id="output"></pre>
+  </section>
+</main>
+<script src="/app.js"></script>
+</body>
+</html>
